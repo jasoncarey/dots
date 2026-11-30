@@ -42,7 +42,7 @@ function wt --description 'Worktree fleet: spawn/switch/remove worktree tmux ses
                 return 1
             end
             set -l session (__fleet_name $wtpath)
-            tmux kill-session -t "=$session" 2>/dev/null
+            tmux kill-session -t "=$session:" 2>/dev/null
             if not git worktree remove $wtpath 2>/dev/null
                 echo "wt: could not remove $wtpath (uncommitted changes?)." >&2
                 echo "    force with: git worktree remove --force $wtpath" >&2

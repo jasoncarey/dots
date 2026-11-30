@@ -16,5 +16,6 @@ fish/functions/*
 !fish/functions/nb.fish
 !fish/functions/dps.fish
 !fish/functions/e2e.fish
+!fish/functions/pin.fish
 fish/themes/
 fish/fish_variables

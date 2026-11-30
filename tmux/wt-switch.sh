@@ -12,8 +12,9 @@
 #   ctrl-x -> kill the highlighted session (session only, NOT the worktree)
 #   ctrl-r -> rename the highlighted session
 #
-# Worktrees are discovered from every repo that has an open session, plus the
-# repo of the pane you opened the picker from — so they show up wherever they
+# Worktrees are discovered from every repo listed in tmux/pins (pinned:
+# always shown), every repo that has an open session, plus the repo of the pane
+# you opened the picker from — so they show up wherever they
 # live on disk (~/dev/wt/..., <repo>/wt/..., sibling dirs, ...).
 #
 # Written for macOS /bin/bash 3.2 (no associative arrays).
@@ -47,8 +48,11 @@ case "$1" in
     sessions=$(tmux list-sessions -F '#{session_name}	#{session_path}' 2>/dev/null)
     origin=${2:-$PWD}
 
-    # Repos to scan: those of open sessions + the pane the picker was opened from.
-    roots=$( { printf '%s\n' "$sessions" | cut -f2; echo "$origin"; } \
+    # Repos to scan: pinned repos (tmux/pins), those of open sessions,
+    # and the pane the picker was opened from.
+    pinned=$(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e "s|^~|$HOME|" \
+        "$(dirname "$self")/pins" 2>/dev/null)
+    roots=$( { printf '%s\n' "$pinned"; printf '%s\n' "$sessions" | cut -f2; echo "$origin"; } \
         | while IFS= read -r p; do [ -n "$p" ] && repo_root "$p"; done | sort -u)
 
     rows=""      # kind \t key \t name \t branch
@@ -128,10 +132,16 @@ case "$1" in
     # $2 = highlighted key, $3 = current session name
     pause() { read -r -p "$1 [enter] " </dev/tty; exit 0; }
     path=$(key_path "$2")
-    root=$(repo_root "$path") || pause "not a git worktree."
-    [ "$path" = "$root" ] && pause "that's the main checkout — not removing it."
     sess=""; case "$2" in s:*) sess=${2#s:} ;; esac
     [ -n "$sess" ] && [ "$sess" = "$3" ] && pause "you're in that session — switch away first."
+    if [ -n "$sess" ] && [ ! -d "$path" ]; then
+        # Worktree already removed out from under the session — just drop the session.
+        read -r -p "${path/#$HOME/~} no longer exists. kill session $sess? [y/N] " ok </dev/tty
+        { [ "$ok" = y ] || [ "$ok" = Y ]; } && tmux kill-session -t "=$sess:"
+        exit 0
+    fi
+    root=$(repo_root "$path") || pause "not a git worktree."
+    [ "$path" = "$root" ] && pause "that's the main checkout — not removing it."
     branch=$(branch_of "$path")
     read -r -p "remove worktree ${path/#$HOME/~} ($branch)? branch is kept. [y/N] " ok </dev/tty
     [ "$ok" = y ] || [ "$ok" = Y ] || exit 0
@@ -140,17 +150,17 @@ case "$1" in
         [ "$ok" = y ] || [ "$ok" = Y ] || exit 0
         git -C "$root" worktree remove --force "$path" || pause "remove failed."
     fi
-    [ -n "$sess" ] && tmux kill-session -t "=$sess" 2>/dev/null
+    [ -n "$sess" ] && tmux kill-session -t "=$sess:" 2>/dev/null
     exit 0
     ;;
 --kill)
-    case "$2" in s:*) tmux kill-session -t "=${2#s:}" ;; esac
+    case "$2" in s:*) tmux kill-session -t "=${2#s:}:" ;; esac
     exit 0
     ;;
 --rename)
     case "$2" in
         s:*) read -r -p "rename ${2#s:} to: " new </dev/tty
-             [ -n "$new" ] && tmux rename-session -t "=${2#s:}" "$new" ;;
+             [ -n "$new" ] && tmux rename-session -t "=${2#s:}:" "$new" ;;
     esac
     exit 0
     ;;
@@ -170,6 +180,6 @@ sel=$("$self" --list "$origin" \
         --bind "ctrl-r:execute($self --rename {1})+reload($self --list '$origin')")
 
 case "$sel" in
-    s:*) tmux switch-client -t "=${sel#s:}" ;;
+    s:*) tmux switch-client -t "=${sel#s:}:" ;;
     w:*) fish -c '__fleet_session (__fleet_name $argv[1]) $argv[1]' "${sel#w:}" ;;
 esac
