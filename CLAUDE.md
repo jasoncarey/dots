@@ -96,9 +96,17 @@ Plugins are declared in `tmux/tmux.conf`; tpm itself is untracked and lives in
 - `fish/functions/__wt_setup.fish` — new-worktree prep for `wt`: link untracked
   `.env*` from the main checkout, install deps. (Un-ignored in `.gitignore`, like
   the other tracked functions.)
-- `tmux/wt-switch.sh` — fleet picker (`prefix + f`). Scans worktrees of every repo
-  that has an open session plus the repo of the current pane, so worktrees show
-  up wherever they live on disk. Plain bash 3.2 (macOS `/bin/bash`).
+- `tmux/wt-switch.sh` — fleet picker (`prefix + f`). Scans worktrees of every
+  pinned repo, every repo that has an open session, and the repo of the current
+  pane, so worktrees show up wherever they live on disk. Plain bash 3.2 (macOS
+  `/bin/bash`).
+- `tmux/pins` — pinned repos, one path per line. Always listed in the
+  picker (main checkout as `○` when it has no session), so you can kill every
+  session of a rarely used repo and still `enter`/`ctrl-n` it from the picker.
+- `fish/functions/pin.fish` — `pin` pins the current repo (main checkout, even
+  from a worktree), `pin <path>` another one, `pin -l` lists, `pin -e` edits.
+- Tmux session targets always end in `:` (`-t "=$name:"`): fleet names like
+  `repo/hotfix-6.17.9` contain dots, which tmux otherwise parses as `window.pane`.
 - `tmux/tmux.conf` — bindings, `status-right`.
 
 ### Requirements
