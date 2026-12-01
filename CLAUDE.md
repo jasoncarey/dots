@@ -179,6 +179,18 @@ Deps: `fd` (directory search) and `bat` (file preview — the preview command ca
 it with no fallback, so it's required, not optional). `macos-option-as-alt = true`
 in `ghostty/config` is what makes the `ctrl-alt-*` keys reach fish.
 
+## Node (nvm.fish) & git hooks
+
+`__nvm_auto_use` (fish/config.fish) switches Node on `cd` to a dir with
+`.nvmrc` — `nvm use`, installing only when missing (no network per cd). Shells
+that start inside a repo run a use-only activation once at startup (never installs).
+
+Git hooks don't run in fish, so `husky/init.sh` puts the `.nvmrc` Node (prefix
+match: `24`, `24.22`, `v24.22.1`; else highest installed) on PATH. Read-only;
+warns if the version or its yarn is missing. Linked twice:
+`ln -s ~/dev/dots/husky/init.sh ~/.config/husky/init.sh` (husky v9) and
+`ln -s ~/dev/dots/husky/init.sh ~/.huskyrc` (husky v8).
+
 ## Claude Code
 
 Global Claude config lives in `claude/`, symlinked into `~/.claude/`:

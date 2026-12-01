@@ -45,6 +45,17 @@ function __nvm_auto_use --on-variable PWD
     end
 end
 
+# A shell that STARTS inside a repo (new tab/split, tmux pane, resurrect restore)
+# never fires --on-variable PWD, so activate once now. `nvm use` only — local,
+# no network: never install at startup (a resurrect restore opens many panes at
+# once). A missing version still gets installed by the first real cd.
+if status is-interactive; and test -f .nvmrc
+    nvm use --silent (string trim < .nvmrc) 2>/dev/null
+end
+
+# Git hooks (husky) don't run in this shell: husky/init.sh, linked to
+# ~/.config/husky/init.sh (v9) and ~/.huskyrc (v8), puts Node on their PATH.
+
 # Auto-activate hermit on directory change
 function __hermit_activate --on-variable PWD
     if test -f $PWD/bin/activate-hermit.fish
