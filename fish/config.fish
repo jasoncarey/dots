@@ -1,6 +1,6 @@
 set -g fish_greeting
 if status is-interactive
-    # Commands to run in interactive sessions can go here
+    set -gx GPG_TTY (tty)
     abbr -a lg lazygit
 end
 
