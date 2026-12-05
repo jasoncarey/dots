@@ -1,0 +1,9 @@
+# Fleet picker pins (prefix + f): repos always listed, even with no open session.
+# Add one with `pin` (current repo) or `pin <path>`; `pin -e` opens this file.
+# One path per line; ~ is expanded; # comments.
+~/dev/dots
+~/dev/shuffle/shufflecom-api
+~/dev/shuffle/shufflecom-paytech
+~/dev/shuffle/shufflecom-interface
+~/dev/shuffle/shufflecom-admin-interface
+~/dev/terraform-aws

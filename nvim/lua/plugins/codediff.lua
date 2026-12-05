@@ -17,6 +17,11 @@ return {
       explorer = {
         width = 50,
       },
+      keymaps = {
+        view = {
+          close_on_open_in_prev_tab = true, -- gf jumps to the real file and closes codediff
+        },
+      },
     },
 
     config = function(_, opts)
