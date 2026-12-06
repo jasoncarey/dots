@@ -103,8 +103,11 @@ Plugins are declared in `tmux/tmux.conf`; tpm itself is untracked and lives in
 - `tmux/pins` — pinned repos, one path per line. Always listed in the
   picker (main checkout as `○` when it has no session), so you can kill every
   session of a rarely used repo and still `enter`/`ctrl-n` it from the picker.
+  Create an ignored `tmux/pins.local` to replace the shared list on one machine.
+  An empty local file gives you zero pins.
 - `fish/functions/pin.fish` — `pin` pins the current repo (main checkout, even
   from a worktree), `pin <path>` another one, `pin -l` lists, `pin -e` edits.
+  All use `tmux/pins.local` when it exists.
 - Tmux session targets always end in `:` (`-t "=$name:"`): fleet names like
   `repo/hotfix-6.17.9` contain dots, which tmux otherwise parses as `window.pane`.
 - `tmux/tmux.conf` — bindings, `status-right`.

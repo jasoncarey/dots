@@ -19,3 +19,4 @@ fish/functions/*
 !fish/functions/pin.fish
 fish/themes/
 fish/fish_variables
+/tmux/pins.local

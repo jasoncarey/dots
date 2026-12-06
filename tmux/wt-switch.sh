@@ -12,8 +12,8 @@
 #   ctrl-x -> kill the highlighted session (session only, NOT the worktree)
 #   ctrl-r -> rename the highlighted session
 #
-# Worktrees are discovered from every repo listed in tmux/pins (pinned:
-# always shown), every repo that has an open session, plus the repo of the pane
+# Worktrees are discovered from the pins file, every repo that has an open
+# session, plus the repo of the pane
 # you opened the picker from — so they show up wherever they
 # live on disk (~/dev/wt/..., <repo>/wt/..., sibling dirs, ...).
 #
@@ -48,10 +48,11 @@ case "$1" in
     sessions=$(tmux list-sessions -F '#{session_name}	#{session_path}' 2>/dev/null)
     origin=${2:-$PWD}
 
-    # Repos to scan: pinned repos (tmux/pins), those of open sessions,
-    # and the pane the picker was opened from.
+    # A local pins file replaces the shared list, even when empty.
+    pins_file="$(dirname "$self")/pins"
+    [ ! -f "$pins_file.local" ] || pins_file="$pins_file.local"
     pinned=$(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e "s|^~|$HOME|" \
-        "$(dirname "$self")/pins" 2>/dev/null)
+        "$pins_file" 2>/dev/null)
     roots=$( { printf '%s\n' "$pinned"; printf '%s\n' "$sessions" | cut -f2; echo "$origin"; } \
         | while IFS= read -r p; do [ -n "$p" ] && repo_root "$p"; done | sort -u)
 

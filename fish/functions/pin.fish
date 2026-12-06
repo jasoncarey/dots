@@ -1,5 +1,8 @@
 function pin --description 'Pin a repo in the fleet picker (prefix + f)'
     set -l file ~/dev/dots/tmux/pins
+    if test -f "$file.local"
+        set file "$file.local"
+    end
     switch "$argv[1]"
         case -e --edit
             $EDITOR $file
