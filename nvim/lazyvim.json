@@ -13,6 +13,7 @@
     "lazyvim.plugins.extras.lang.typescript.biome",
     "lazyvim.plugins.extras.lang.typescript.vtsls",
     "lazyvim.plugins.extras.lang.yaml",
+    "lazyvim.plugins.extras.util.octo",
     "lazyvim.plugins.extras.util.startuptime"
   ],
   "install_version": 8,
