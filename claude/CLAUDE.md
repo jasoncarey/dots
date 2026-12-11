@@ -11,5 +11,8 @@ Don't save one-off instructions. Before adding, check for an existing line to up
 - macOS, fish shell. Dotfiles live in `~/dev/dots` (symlinked into place); edit there, not the symlink targets.
 - I run parallel Claude sessions in git worktrees (`~/dev/wt/<repo>/<label>`) — another session may hold `main`.
 
+## Git
+- When I ask for commit/PR names, give only the commit subject line(s) and PR title — no commit body, no PR description.
+
 ## Database
 - Never create or run migrations, in any repo. Suggest a migration name and its target database instead (e.g. `AddOfflineFiatDepositTable` for the main db).
