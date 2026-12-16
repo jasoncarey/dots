@@ -14,5 +14,8 @@ Don't save one-off instructions. Before adding, check for an existing line to up
 ## Git
 - When I ask for commit/PR names, give only the commit subject line(s) and PR title — no commit body, no PR description.
 
+## Code
+- Load whole entities by default; use `select` only for bulk or hot-path queries, and keep those results local to that query rather than passing them around as `Pick<…>` types.
+
 ## Database
 - Never create or run migrations, in any repo. Suggest a migration name and its target database instead (e.g. `AddOfflineFiatDepositTable` for the main db).

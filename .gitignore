@@ -17,6 +17,7 @@ fish/functions/*
 !fish/functions/dps.fish
 !fish/functions/e2e.fish
 !fish/functions/pin.fish
+!fish/functions/codex.fish
 fish/themes/
 fish/fish_variables
 /tmux/pins.local
