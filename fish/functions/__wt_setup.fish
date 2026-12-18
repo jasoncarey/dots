@@ -26,7 +26,7 @@ function __wt_setup --description 'Prepare a fresh worktree: set up env files; p
         git -C $mainroot ls-files --error-unmatch -- $name >/dev/null 2>&1; and continue
         contains -- $name $generated; and continue
         test -e $wtpath/$name; and continue
-        ln -s $f $wtpath/$name
+        ln -s $f $wtpath/$name; or return 1
         echo "wt: linked $name" >&2
     end
 
@@ -34,7 +34,7 @@ function __wt_setup --description 'Prepare a fresh worktree: set up env files; p
     #    now, so tools that read it (nvim, codegen) work before the first
     #    `yarn dev`, which re-copies it anyway.
     if set -q gen_source[1]; and test -f $wtpath/$gen_source[1]; and not test -e $wtpath/$gen_source[2]
-        cp $wtpath/$gen_source[1] $wtpath/$gen_source[2]
+        cp $wtpath/$gen_source[1] $wtpath/$gen_source[2]; or return 1
         echo "wt: copied $gen_source[1] -> $gen_source[2]" >&2
     end
 
@@ -64,5 +64,7 @@ function __wt_setup --description 'Prepare a fresh worktree: set up env files; p
         end
     end
 
-    test -n "$cmd"; and echo $cmd
+    if test -n "$cmd"
+        echo $cmd
+    end
 end
