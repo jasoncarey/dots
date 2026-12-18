@@ -58,11 +58,18 @@ function wt --description 'Worktree fleet: spawn/switch/remove worktree tmux ses
             set -l wtpath "$base/"(string replace -a / - -- $branch)
             set -l setup_cmd ""
 
-            if not test -d $wtpath
+            if test -d $wtpath
+                set -l current (git -C $wtpath symbolic-ref --quiet --short HEAD)
+                set -l owner (git -C $wtpath rev-parse --path-format=absolute --git-common-dir)
+                if test "$current" != "$branch"; or test "$owner" != "$common"
+                    echo "wt: $wtpath is not the requested checkout ($branch). Use the picker to inspect it." >&2
+                    return 1
+                end
+            else
                 # Default branch from origin/HEAD (e.g. origin/main); fall back to main.
                 set -l default (git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)
                 or set default origin/main
-                git fetch origin --quiet
+                git fetch origin --quiet; or return 1
 
                 mkdir -p $base
                 if git show-ref --verify --quiet "refs/heads/$branch"
