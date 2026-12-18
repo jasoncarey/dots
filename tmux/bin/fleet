@@ -1,0 +1,6 @@
+#!/bin/sh
+# Old tmux bindings and already trusted Codex callbacks enter here.
+if [ -x "$HOME/dev/personal/jmux/bin/jmux" ] && [ "${JMUX_LEGACY:-}" != 1 ]; then
+    exec "$HOME/dev/dots/tmux/bin/jmux" "$@"
+fi
+exec "${0%/*}/fleet-python" "$@"

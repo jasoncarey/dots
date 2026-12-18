@@ -1,0 +1,22 @@
+#!/bin/sh
+# Personal paths and worktree policy stay here. jmux itself is standalone.
+set -eu
+base="$HOME/dev/dots/tmux"
+binary="$HOME/dev/personal/jmux/bin/jmux"
+if [ "${1:-}" = hook ] && [ "${JMUX_BIN:-}" = "$binary-preview" ] && [ -n "${JMUX_RUN:-}" ]; then
+    exec "$binary-preview" "$@"
+fi
+if [ ! -x "$binary" ]; then
+    echo 'jmux: run make build in ~/dev/personal/jmux' >&2
+    exit 1
+fi
+pins="$base/pins"
+if [ -f "$pins.local" ]; then pins="$pins.local"; fi
+export JMUX_PINS="${JMUX_PINS:-$pins}"
+export JMUX_STATE_DIR="${JMUX_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/dots-fleet}"
+export JMUX_WORKTREE="$base/jmux-worktree.fish"
+export JMUX_PROVIDER="${JMUX_PROVIDER:-${FLEET_PROVIDER:-claude}}"
+export JMUX_CLIENT="${JMUX_CLIENT:-${FLEET_CLIENT:-}}"
+# Keep the existing Codex hook definitions and trust hashes.
+export JMUX_LEGACY_HOOKS=1
+exec "$binary" "$@"

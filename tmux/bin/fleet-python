@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+import os
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fleet"))
+import state
+
+
+def main(args):
+    if args[0] == "hook":
+        # Hooks must be silent, fail open and never send chat content to logs.
+        if os.getenv("FLEET_RUN"):
+            try:
+                import json
+                state.event(state.database(), os.environ["FLEET_RUN"], json.load(sys.stdin))
+            except Exception:
+                pass
+        return
+    if args[0] == "run" and args[1:2] in (["claude"], ["codex"]):
+        state.launch(args[1], args[2:])
+    if args[0] in ("check", "log"):
+        import argparse
+        import checks
+        if args[0] == "log":
+            return checks.history(state.database(), args[1] if len(args) > 1 else None)
+        parser = argparse.ArgumentParser(prog="fleet check")
+        parser.add_argument("--timeout", type=int, default=300)
+        parser.add_argument("command", nargs=argparse.REMAINDER)
+        opts = parser.parse_args(args[1:])
+        command = opts.command[1:] if opts.command[:1] == ["--"] else opts.command
+        if not command or opts.timeout <= 0:
+            parser.error("use a positive timeout and a command after --")
+        return checks.check(state.database(), command, opts.timeout)
+    if args[0] not in ("status", "next", "ack", "list", "preview", "open"):
+        sys.exit("usage: fleet run claude|codex | check [--timeout SEC] -- COMMAND | log [ID] | status | next | ack | list")
+    db = state.database()
+    sessions, rows = state.snapshot(db)
+    if args[0] == "status":
+        print(state.summary(rows))
+    elif args[0] == "ack":
+        state.dismiss(db, rows, args[1] if len(args) > 1 else os.environ["TMUX_PANE"])
+    elif args[0] in ("next", "open"):
+        client = args[1] if len(args) > 1 else state.tmux("display-message", "-p", "#{client_name}")
+        state.navigate(db, rows, client, args[2] if args[0] == "open" else None)
+    else:
+        import picker
+        if args[0] == "list":
+            picker.render(sessions, rows, args[1] if len(args) > 1 else os.getcwd())
+        else:
+            picker.preview(rows, args[1])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:] or ["help"]))

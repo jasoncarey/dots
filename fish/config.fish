@@ -17,6 +17,7 @@ end
 
 # pipx (used by uv as well)
 fish_add_path -g "$HOME/.local/bin"
+fish_add_path -g "$HOME/dev/dots/tmux/bin"
 
 # pnpm
 set -gx PNPM_HOME "$HOME/Library/pnpm"

@@ -20,6 +20,14 @@
 # Written for macOS /bin/bash 3.2 (no associative arrays).
 
 self="${BASH_SOURCE[0]}"
+fleet="${self%/*}/bin/fleet"
+
+# Keep the original picker available while rolling out jmux.
+if [ "$#" -eq 0 ] && [ -x "$HOME/dev/personal/jmux/bin/jmux" ] && [ "${JMUX_LEGACY:-}" != 1 ]; then
+    "$HOME/dev/dots/tmux/bin/jmux" picker && exit 0
+    read -r -p "jmux failed (see above). [enter] " </dev/tty
+    exit 1
+fi
 
 # Main checkout root for a dir (dirname of the shared git dir), or nothing.
 repo_root() {
@@ -45,6 +53,8 @@ key_path() {
 
 case "$1" in
 --list)
+    # Keep the original picker usable if Python or the state store is unavailable.
+    "$fleet" list "${2:-$PWD}" 2>/dev/null && exit 0
     sessions=$(tmux list-sessions -F '#{session_name}	#{session_path}' 2>/dev/null)
     origin=${2:-$PWD}
 
@@ -107,6 +117,7 @@ case "$1" in
     path=$(key_path "$2")
     [ -d "$path" ] || exit 0
     printf '\033[2m%s\033[0m\n\n' "${path/#$HOME/~}"
+    "$fleet" preview "$2" 2>/dev/null
     git -C "$path" -c color.status=always status --short --branch 2>/dev/null | head -15
     echo
     git -C "$path" log --color=always --oneline -8 2>/dev/null
@@ -167,20 +178,27 @@ case "$1" in
     ;;
 esac
 
-origin=$(tmux display-message -p '#{pane_current_path}' 2>/dev/null)
-current=$(tmux display-message -p '#{session_name}' 2>/dev/null)
+IFS=$'\t' read -r client FLEET_CURRENT FLEET_ORIGIN < <(
+    tmux display-message -p $'#{client_name}\t#{session_name}\t#{pane_current_path}'
+)
+export FLEET_CURRENT FLEET_ORIGIN
+export FLEET_PICKER="$self"
+case "${FLEET_CLIENT:-}" in
+    /*) client=$FLEET_CLIENT ;;
+esac
 
-sel=$("$self" --list "$origin" \
+sel=$("$self" --list "$FLEET_ORIGIN" \
     | fzf --reverse --height=100% --ansi --prompt='worktree> ' \
         --delimiter='\t' --with-nth=2 --accept-nth=1 \
-        --header $'enter: open/switch   ctrl-n: new worktree   ctrl-d: delete worktree\nctrl-x: kill session   ctrl-r: rename session' \
-        --preview "$self --preview {1}" --preview-window 'right,45%,border-left' \
-        --bind "ctrl-n:become($self --new {1} '$origin')" \
-        --bind "ctrl-d:execute($self --remove {1} '$current')+reload($self --list '$origin')" \
-        --bind "ctrl-x:execute-silent($self --kill {1})+reload($self --list '$origin')" \
-        --bind "ctrl-r:execute($self --rename {1})+reload($self --list '$origin')")
+        --header $'enter jump   ^n new   ^g refresh\n^r rename   ^x close   ^d remove' \
+        --preview '"$FLEET_PICKER" --preview {1}' --preview-window 'right,40%,border-left,<90(down,45%)' \
+        --bind 'ctrl-g:reload("$FLEET_PICKER" --list "$FLEET_ORIGIN")' \
+        --bind 'ctrl-n:become("$FLEET_PICKER" --new {1} "$FLEET_ORIGIN")' \
+        --bind 'ctrl-d:execute("$FLEET_PICKER" --remove {1} "$FLEET_CURRENT")+reload("$FLEET_PICKER" --list "$FLEET_ORIGIN")' \
+        --bind 'ctrl-x:execute-silent("$FLEET_PICKER" --kill {1})+reload("$FLEET_PICKER" --list "$FLEET_ORIGIN")' \
+        --bind 'ctrl-r:execute("$FLEET_PICKER" --rename {1})+reload("$FLEET_PICKER" --list "$FLEET_ORIGIN")')
 
 case "$sel" in
-    s:*) tmux switch-client -t "=${sel#s:}:" ;;
+    s:*) "$fleet" open "$client" "${sel#s:}" || tmux switch-client -c "$client" -t "=${sel#s:}:" ;;
     w:*) fish -c '__fleet_session (__fleet_name $argv[1]) $argv[1]' "${sel#w:}" ;;
 esac
