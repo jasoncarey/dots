@@ -4,11 +4,18 @@ Personal dotfiles. macOS, fish shell, tmux (prefix `C-a`), Neovim, ghostty.
 
 ## Worktree fleet workflow
 
-Run multiple Claude sessions in parallel — one git worktree per task, each in its
-own tmux session with three windows: **nvim / claude / shell**. Switch between them
-to monitor, edit manually in the per-worktree nvim, review results with codediff.
+Application work now lives in `~/dev/personal/jmux`. Follow its AGENTS.md and HANDOFF.md.
+Use the latest stable versions and minimise dependencies. Choose popular, maintained tools.
+For personal integration, read [FLEET.md](FLEET.md) at “Where to pick this up”
+and update the handoff. Test with `python3 tmux/fleet/test_fleet.py` in isolation.
 
-Orchestration lives in **shell + tmux**, not nvim. nvim is just the editor inside
+Each task gets a worktree with **nvim / claude or codex / shell**. Claude is the
+default. Use `FLEET_PROVIDER=codex wt my-branch` for Codex. Interactive fish
+wrappers register individual agent runs. `prefix + a` jumps to pending actions
+and replies, `prefix + A` dismisses one in the current pane. `fleet check -- CMD`
+records a time-limited check and `fleet log` lists evidence for this directory.
+
+Orchestration lives in **jmux**, with personal shell and tmux adapters. nvim is just the editor inside
 each session. A "fleet session" is just a tmux session with the three windows
 rooted at a directory — that's the same whether the directory is a worktree, a
 plain repo, or any folder. Two commands create one:
@@ -17,7 +24,7 @@ plain repo, or any folder. Two commands create one:
   the old "`z` into a folder, then open nvim + claude" habit.
 - **`wt`** — for worktree-per-task repos; also creates/removes the worktree itself.
 
-Both share `__fleet_session` (the helper that builds the nvim/claude/shell windows
+Both share `__fleet_session` (the helper that builds the nvim/agent/shell windows
 and jumps to them).
 
 ### Daily commands
@@ -30,7 +37,7 @@ and jumps to them).
 | `wt rm <branch>` | Kill the session and remove the worktree (the branch is kept). |
 | `wt ls` | List this repo's open worktree sessions. |
 | `nb <branch>` | In the current worktree: fetch origin's default branch and `switch -c <branch> --no-track origin/<default>`. Reuse a worktree for a new task without checking out `main` (which another worktree may hold). |
-| `prefix + f` | Fleet picker popup: open sessions (`●`) on top, then every worktree that has no session yet (`○`), each with its branch + a git status/log preview. `enter` switches to a session, or creates the fleet session for a `○` worktree and jumps in. `ctrl-n` prompts for a branch and runs `wt <branch>` in the highlighted row's repo. `ctrl-d` deletes the highlighted worktree (confirms; offers `--force` if dirty; keeps the branch; refuses the main checkout and the session you're in). `ctrl-x` kills the highlighted session (session only — not the worktree); `ctrl-r` renames it. |
+| `prefix + f` | Fleet picker popup. Pending actions and replies lead the open sessions (`●`), followed by worktrees with no session (`○`). Preview shows agents, checks and Git. `ctrl-g` refreshes. `enter` jumps to the pending pane, switches to a session, or creates the fleet session for a `○` worktree and jumps in. `ctrl-n` prompts for a branch and runs `wt <branch>` in the highlighted row's repo. `ctrl-d` deletes the highlighted worktree (confirms; offers `--force` if dirty; keeps the branch; refuses the main checkout and the session you're in). `ctrl-x` kills the highlighted session (session only — not the worktree); `ctrl-r` renames it. |
 | `prefix + r` | Reload tmux config. |
 
 In practice the whole lifecycle runs from `prefix + f`: `ctrl-n` to start a
@@ -41,7 +48,7 @@ To open an **existing** worktree you can also `work <label>` from anywhere
 (zoxide-jump to it), or `wt` inside the repo to pick from the list.
 
 Inside a session: `prefix + 1/2/3` (or `prefix + n/p`) to move between the
-nvim / claude / shell windows.
+nvim / agent / shell windows.
 
 ### Conventions
 
@@ -66,13 +73,12 @@ nvim / claude / shell windows.
 tmux-resurrect + tmux-continuum (via tpm) keep the fleet across restarts.
 Continuum autosaves every 15 min and **auto-restores when the tmux server
 starts** — so after a reboot the first `work`/`wt`/`tmux` brings every session
-back: names, windows (nvim/claude/shell), layouts and per-window cwd.
+back: names, windows (nvim/agent/shell), layouts and per-window cwd.
 
 - **nvim** relaunches automatically (it's in resurrect's default restore list);
   use LazyVim's `<leader>qs` to reload that directory's buffers.
-- **claude** deliberately does *not* relaunch — a restored window would start a
-  fresh conversation. The claude window comes back as a fish shell in the right
-  worktree; run `claude --continue` there to resume.
+- **Agents** stay stopped on restore. The agent window comes back as a fish
+  shell in the right worktree. Resume the desired conversation explicitly.
 - Manual save/restore: `prefix + C-s` / `prefix + C-r`. Saves live in
   `~/.tmux/resurrect/` (timestamped files + a `last` symlink).
 - Pane scrollback capture is off on purpose: resurrect writes capture files
@@ -90,13 +96,17 @@ Plugins are declared in `tmux/tmux.conf`; tpm itself is untracked and lives in
 - `fish/functions/work.fish` — the `work` command (+ `fish/completions/work.fish`).
 - `fish/functions/wt.fish` — the `wt` command (+ `fish/completions/wt.fish`).
 - `fish/functions/__fleet_session.fish` — shared helper: builds the
-  nvim/claude/shell windows and jumps. Used by both `work` and `wt`.
+  nvim/agent/shell windows and jumps. Used by both `work` and `wt`.
 - `fish/functions/__fleet_name.fish` — shared helper: derives the worktree-aware
   session name for a directory. Used by both `work` and `wt`.
 - `fish/functions/__wt_setup.fish` — new-worktree prep for `wt`: link untracked
   `.env*` from the main checkout, install deps. (Un-ignored in `.gitignore`, like
   the other tracked functions.)
-- `tmux/wt-switch.sh` — fleet picker (`prefix + f`). Scans worktrees of every
+- `tmux/bin/jmux` runs the Go build from `~/dev/personal/jmux/bin/jmux`. Run `make build` there.
+  `tmux/bin/fleet` forwards to it, with the Python prototype as a fallback. On a new machine link
+  `codex/hooks.json` at `~/.codex/hooks.json` if absent and review in `/hooks`.
+- `tmux/wt-switch.sh` — fleet picker (`prefix + f`). Prioritises pending actions
+  and replies, then open sessions and closed worktrees. Scans worktrees of every
   pinned repo, every repo that has an open session, and the repo of the current
   pane, so worktrees show up wherever they live on disk. Plain bash 3.2 (macOS
   `/bin/bash`).
@@ -149,11 +159,11 @@ Why a command and not a git branch: the active fish theme lives in the gitignore
 
 ## fzf
 
-Three places use fzf, all independent:
+The first row uses fzf only for the fallback picker.
 
 | Trigger | What |
 |---|---|
-| `prefix + f` (tmux) | `tmux/wt-switch.sh` — fleet picker (sessions + worktrees) in a popup. |
+| `prefix + f` (tmux) | `tmux/wt-switch.sh` — jmux picker, with fzf fallback. |
 | `wt` with no arg | picks one of the current repo's worktrees. |
 | fish key bindings | `fzf.fish` plugin (below). |
 
