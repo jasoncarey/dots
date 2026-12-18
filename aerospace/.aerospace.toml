@@ -106,8 +106,16 @@ inner.horizontal = 8
 inner.vertical = 8
 outer.left = 8
 outer.bottom = 8
-outer.top = 8
+outer.top = 4
 outer.right = 8
+
+# To restore the original spacing, comment out the six settings above and uncomment these.
+# inner.horizontal = 20
+# inner.vertical = 20
+# outer.left = 20
+# outer.bottom = 20
+# outer.top = 20
+# outer.right = 20
 
 # 'main' binding mode declaration
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
