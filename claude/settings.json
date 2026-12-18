@@ -1,13 +1,18 @@
 {
-  "theme": "dark-ansi",
-  "statusLine": {
-    "type": "command",
-    "command": "~/dev/dots/claude/statusline.sh"
+  "env": {
+    "CLAUDE_CODE_DISABLE_BG_STABLE_PATH": "1"
   },
   "permissions": {
     "defaultMode": "auto"
   },
-  "env": {
-    "CLAUDE_CODE_DISABLE_BG_STABLE_PATH": "1"
+  "statusLine": {
+    "type": "command",
+    "command": "~/dev/dots/claude/statusline.sh"
+  },
+  "theme": "dark-ansi",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
   }
 }
