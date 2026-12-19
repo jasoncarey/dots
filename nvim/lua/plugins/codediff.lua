@@ -15,7 +15,7 @@ return {
         layout = "side-by-side",
       },
       explorer = {
-        width = 50,
+        width = 30,
       },
       keymaps = {
         view = {
