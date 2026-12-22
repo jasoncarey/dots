@@ -23,7 +23,7 @@ I also want you to be able to run this setup, see what I’d see and prove it wo
 
 ## Where to pick this up
 
-**17 December 2026 · jmux cutover**. Future application work belongs in `~/dev/personal/jmux` (GitHub `jasoncarey/jmux`). Read that repo's `AGENTS.md`, `README.md` and `HANDOFF.md` first. The original brief below remains the product history. This repo owns personal pins, tmux bindings, provider configuration and worktree setup. Never copy real pins, local state, transcripts or logs into the application repo.
+**17 December 2026 · jmux cutover**. Future application work belongs in `~/dev/personal/jmux` (GitHub `jasoncarey/jmux`). Read that repo's `AGENTS.md` and `README.md` first. The original brief below remains the product history. This repo owns personal pins, tmux bindings, provider configuration and worktree setup. Never copy real pins, local state, transcripts or logs into the application repo.
 
 The standalone application uses Go, Bubble Tea v2 and SQLite. Use the latest stable versions, prefer the standard library and choose popular, maintained dependencies. Run `make verify` from jmux, then `python3 tmux/fleet/test_fleet.py` from dots. Rebuild with `make build` after changing Go code. The Go binary is local and ignored by Git.
 
@@ -35,7 +35,10 @@ The standalone application uses Go, Bubble Tea v2 and SQLite. Use the latest sta
 
 | Input | Result |
 | --- | --- |
-| `C-a f` | Open the picker. Actions appear first. Enter goes to the relevant pane if there's a pending item, otherwise it opens the session as usual. The preview lists individual providers, state age, check commands and log IDs. `Ctrl-g` refreshes. |
+| `Ctrl-F` or `C-a f` | Open the jmux dashboard. |
+| `Ctrl-N` in Agents | Choose a repo and press Enter for a fresh Claude question in its base checkout. Esc hides the chat. Enter on its row reopens it. Ctrl-X closes only that question and leaves saved history available. |
+| `Ctrl-N` in Projects | Pin a repo. |
+| `C-a Shift-F` | Open the picker. Actions appear first. Enter goes to the relevant pane if there's a pending item, otherwise it opens the session as usual. The preview lists individual providers, state age, check commands and log IDs. `Ctrl-g` refreshes. |
 | `C-a a` | Jump to the next unvisited request or check failure, then unread replies. Cycle back through unresolved actions. Empty queue leaves focus alone. |
 | `C-a A` | Dismiss one pending item in this pane. This only changes Fleet's view. It never approves a request or marks a test successful. |
 | `Ctrl-n` in the picker | Same branch flow. Default agent is Claude. For a single Codex worktree from fish use `FLEET_PROVIDER=codex wt my-branch`. |
@@ -55,7 +58,7 @@ Jason's follow-up, paraphrased in first person — I want to give less guidance 
 
 **Next trust work** — build per-repo check recipes from existing scripts and CI, with a reason for each chosen check. Include lint, type checks, relevant tests and evidence that tests actually ran. Bind results and independent Claude and Codex reviews to the same exact snapshot, expire them on edits, flag missing checks and distinguish environment failures from code failures. Review against nearby patterns and local instructions, including unnecessary abstractions and unrelated churn. Make the outstanding gaps visible before suggesting a PR. Consider a separate local runner for sandboxed agents and log retention limits before scaling up.
 
-**Fresh conversation** — “Open ~/dev/personal/jmux, read AGENTS.md and HANDOFF.md, check the working tree, reproduce the last result and continue from there. Update the handoff before you finish.”
+**Fresh conversation** — “Open ~/dev/personal/jmux, read AGENTS.md and README.md, then check the working tree. See the Ask Claude section for quick questions and BACKLOG.md for planned dashboard work.”
 
 At the end of each work session, update this section with the last working revision, what changed, how to reproduce it, what failed, decisions Jason made and the next concrete test. Keep the original request intact. Keep live task data out of Git.
 
@@ -67,7 +70,7 @@ The current system answers “where can I go?” The missing question is “wher
 
 ## A day with the proposed workflow
 
-1. In `C-a f`, pick a repo. Keep `Ctrl-n` for quick branch creation. A separate **Start from ticket** action accepts a Notion link or search result. Preview the task, acceptance criteria, repo, branch and preferred agent together. Add direction once. Keep manual entry available.
+1. In `C-a Shift-F`, pick a repo. Keep `Ctrl-n` for quick branch creation. A separate **Start from ticket** action accepts a Notion link or search result. Preview the task, acceptance criteria, repo, branch and preferred agent together. Add direction once. Keep manual entry available.
 2. Start the worktree and continue elsewhere. Setup, implementation, checks and reviews show separate progress. If installation fails, jump to the install log and retry that step without starting a second worktree.
 3. Use one shortcut for **Next action** from anywhere in tmux. Jump to the exact pane, failing check or diff. With nothing pending, stay put. No automatic focus changes. Keep `C-a n` for next window.
 4. On your branch or from Neovim’s `<leader>gp`, choose **Review with both**. Open CodeDiff immediately. Claude and Codex review the same snapshot independently. Read combined findings next to the relevant lines, resolve them, and see which findings need rechecking after edits.

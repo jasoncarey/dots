@@ -4,12 +4,12 @@ Personal dotfiles. macOS, fish shell, tmux (prefix `C-a`), Neovim, ghostty.
 
 ## Worktree fleet workflow
 
-Application work now lives in `~/dev/personal/jmux`. Follow its AGENTS.md and HANDOFF.md.
+Application work now lives in `~/dev/personal/jmux`. Follow its AGENTS.md and README.md.
 Use the latest stable versions and minimise dependencies. Choose popular, maintained tools.
 For personal integration, read [FLEET.md](FLEET.md) at “Where to pick this up”
 and update the handoff. Test with `python3 tmux/fleet/test_fleet.py` in isolation.
 
-Each task gets a worktree with **nvim / claude or codex / shell**. Claude is the
+Each implementation task gets a worktree with **nvim / claude or codex / shell**. Claude is the
 default. Use `FLEET_PROVIDER=codex wt my-branch` for Codex. Interactive fish
 wrappers register individual agent runs. `prefix + a` jumps to pending actions
 and replies, `prefix + A` dismisses one in the current pane. `fleet check -- CMD`
@@ -37,12 +37,13 @@ and jumps to them).
 | `wt rm <branch>` | Kill the session and remove the worktree (the branch is kept). |
 | `wt ls` | List this repo's open worktree sessions. |
 | `nb <branch>` | In the current worktree: fetch origin's default branch and `switch -c <branch> --no-track origin/<default>`. Reuse a worktree for a new task without checking out `main` (which another worktree may hold). |
-| `prefix + f` | Fleet picker popup. Pending actions and replies lead the open sessions (`●`), followed by worktrees with no session (`○`). Preview shows agents, checks and Git. `ctrl-g` refreshes. `enter` jumps to the pending pane, switches to a session, or creates the fleet session for a `○` worktree and jumps in. `ctrl-n` prompts for a branch and runs `wt <branch>` in the highlighted row's repo. `ctrl-d` deletes the highlighted worktree (confirms; offers `--force` if dirty; keeps the branch; refuses the main checkout and the session you're in). `ctrl-x` kills the highlighted session (session only — not the worktree); `ctrl-r` renames it. |
+| `Ctrl-F` or `prefix + f` | Open the jmux dashboard. Ctrl-N in Agents opens Ask Claude. Ctrl-N in Projects pins a repo. |
+| `prefix + Shift-F` | Open the workspace picker. Ctrl-N creates a branch, Ctrl-R renames a session, Ctrl-X closes a session and Ctrl-D removes a linked worktree after confirmation. |
 | `prefix + r` | Reload tmux config. |
 
-In practice the whole lifecycle runs from `prefix + f`: `ctrl-n` to start a
-task, `enter` to move between them (a `○` row reopens a worktree after a reboot
-or `ctrl-x`), `ctrl-d` when it's done. `wt` is the same thing from the shell.
+**Ask Claude** opens a separate chat in the base checkout. Investigate and report only.
+Esc hides the chat while Claude keeps working. In Agents, Enter reopens the same chat
+and Ctrl-X closes only that question. Keep the existing workspace and saved history intact.
 
 To open an **existing** worktree you can also `work <label>` from anywhere
 (zoxide-jump to it), or `wt` inside the repo to pick from the list.
@@ -59,7 +60,7 @@ nvim / agent / shell windows.
   branches, e.g. dir `wt/feat` on branch `feat/fiat-rollover`).
 - `wt <branch>` *creates* new worktrees at `~/dev/wt/<repo>/<label>`, where the
   label is the branch with `/` flattened to `-` (`feat/x` → `feat-x`), so the
-  session is `<repo>/feat-x` and matches what `prefix + f` shows.
+  session is `<repo>/feat-x` and matches what `prefix + Shift-F` shows.
 - On creation `__wt_setup` symlinks the main checkout's **untracked** `.env*`
   files into the worktree (one shared local config; tracked ones like
   `.env.test` are skipped) and installs deps from whichever lockfile exists
@@ -105,7 +106,7 @@ Plugins are declared in `tmux/tmux.conf`; tpm itself is untracked and lives in
 - `tmux/bin/jmux` runs the Go build from `~/dev/personal/jmux/bin/jmux`. Run `make build` there.
   `tmux/bin/fleet` forwards to it, with the Python prototype as a fallback. On a new machine link
   `codex/hooks.json` at `~/.codex/hooks.json` if absent and review in `/hooks`.
-- `tmux/wt-switch.sh` — fleet picker (`prefix + f`). Prioritises pending actions
+- `tmux/wt-switch.sh` — fleet picker (`prefix + Shift-F`). Prioritises pending actions
   and replies, then open sessions and closed worktrees. Scans worktrees of every
   pinned repo, every repo that has an open session, and the repo of the current
   pane, so worktrees show up wherever they live on disk. Plain bash 3.2 (macOS
@@ -163,7 +164,7 @@ The first row uses fzf only for the fallback picker.
 
 | Trigger | What |
 |---|---|
-| `prefix + f` (tmux) | `tmux/wt-switch.sh` — jmux picker, with fzf fallback. |
+| `prefix + Shift-F` (tmux) | `tmux/wt-switch.sh` — jmux picker, with fzf fallback. |
 | `wt` with no arg | picks one of the current repo's worktrees. |
 | fish key bindings | `fzf.fish` plugin (below). |
 

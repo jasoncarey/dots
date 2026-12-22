@@ -150,9 +150,22 @@ for line in sys.stdin:
         self.attach(95)
         self.popup("renamed")
 
+    def test_dashboard_shortcuts(self):
+        if not self.using_jmux:
+            self.skipTest("Dashboard requires jmux")
+        self.server()
+        self.attach()
+        for key in (b"\x06", b"\x01f"):
+            os.write(self.fd, key)
+            self.wait(lambda: "No tracked agents" in self.read())
+            os.write(self.fd, b"2")
+            self.wait(lambda: "api" in self.read())
+            os.write(self.fd, b"\x1b")
+            self.wait(lambda: "[desk]" in self.read())
+
     def popup(self, needle):
         start = time.monotonic()
-        os.write(self.fd, b"\x01f")
+        os.write(self.fd, b"\x01F")
         data = ""
         while time.monotonic() - start < 4 and needle not in data:
             data += self.read()
