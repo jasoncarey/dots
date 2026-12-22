@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 # Claude Code status line: dir, git branch + state, node version, model, context usage.
 input=$(cat);
+# Share only subscription windows with jmux. Keep redraws quiet and atomic.
+save_jmux_limits() {
+    local file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/jmux-limits.json" limits tmp
+    limits=$(jq -ce '
+        .rate_limits | select(. != null) | {five_hour, seven_day}
+        | with_entries(.value |= (if (.used_percentage | type) == "number"
+            and (.resets_at | type) == "number" then {used_percentage, resets_at} else null end))
+        | select(.five_hour or .seven_day)
+    ' <<<"$input") || return
+    if [[ -f "$file" && $(<"$file") == "$limits" ]]; then return; fi
+    tmp=$(mktemp "$file.XXXXXX") || return
+    printf '%s\n' "$limits" > "$tmp" && mv -f "$tmp" "$file" || rm -f "$tmp"
+}
+save_jmux_limits 2>/dev/null || :
+
 cwd=$(echo "$input" | jq -r '.workspace.current_dir // .cwd');
 cd "$cwd" 2>/dev/null || exit 0;
 root=$(git --no-optional-locks rev-parse --show-toplevel 2>/dev/null);
