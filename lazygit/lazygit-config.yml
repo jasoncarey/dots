@@ -3,3 +3,10 @@ git:
     - colorArg: always
       command: delta --dark --paging=never
       useConfig: false
+customCommands:
+  - key: F
+    context: files
+    command: fish -c tffmt
+    description: Format changed Terraform/HCL
+    loadingText: Formatting
+    output: log

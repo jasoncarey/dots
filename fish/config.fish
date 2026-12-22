@@ -64,5 +64,10 @@ function __hermit_activate --on-variable PWD
     end
 end
 
+# As with nvm above: a shell that starts inside a repo never fires the PWD hook.
+if status is-interactive
+    __hermit_activate
+end
+
 starship init fish | source
 zoxide init fish | source
