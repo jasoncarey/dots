@@ -17,7 +17,7 @@
                         ]
                     },
                     {
-                        "description": "Ghostty tmux prefix on tap, Control on hold (Caps Lock or Zoom75 left Control)",
+                        "description": "Ghostty tmux prefix on tap, Control on hold (Caps Lock, or left Control on Zoom75 / NuPhy)",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -62,6 +62,10 @@
                                                 "is_keyboard": true,
                                                 "product_id": 52947,
                                                 "vendor_id": 7847
+                                            },
+                                            {
+                                                "is_keyboard": true,
+                                                "vendor_id": 6645
                                             }
                                         ],
                                         "type": "device_if"
