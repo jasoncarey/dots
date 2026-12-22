@@ -30,7 +30,8 @@ class Fleet(unittest.TestCase):
                         LANG="en_US.UTF-8", GIT_CONFIG_NOSYSTEM="1")
         shutil.copytree(SOURCE, self.dots / "tmux")
         binary = Path.home() / "dev/personal/jmux/bin/jmux"
-        if binary.is_file() and os.getenv("JMUX_LEGACY") != "1":
+        self.using_jmux = binary.is_file() and os.getenv("JMUX_LEGACY") != "1"
+        if self.using_jmux:
             target = self.home / "dev/personal/jmux/bin/jmux"
             target.parent.mkdir(parents=True)
             target.symlink_to(binary)
@@ -42,7 +43,7 @@ class Fleet(unittest.TestCase):
             fake = self.home / "bin" / name
             fake.write_text('''#!/usr/bin/env python3
 import json, os, pathlib, subprocess, sys
-path = sys.argv[2] if len(sys.argv)>1 else pathlib.Path.home()/".codex/hooks.json"
+path = sys.argv[2] if sys.argv[1:2] == ["--settings"] else pathlib.Path.home()/".codex/hooks.json"
 hooks = (json.loads(path) if str(path).startswith("{") else json.load(open(path)))["hooks"]
 print("ready", flush=True)
 for line in sys.stdin:
@@ -270,7 +271,8 @@ for line in sys.stdin:
                  str(self.repo))
         self.wait(lambda: "ready" in self.tmux("capture-pane", "-p", "-t", "api:codex"))
         self.wait(lambda: "exit 0" in self.tmux("capture-pane", "-p", "-t", "api:shell"))
-        self.assertIn("Codex unconfirmed", self.cmd("fleet", "list"))
+        expected = "Codex no hook yet" if self.using_jmux else "Codex unconfirmed"
+        self.assertIn(expected, self.cmd("fleet", "list"))
         self.cmd("fish", "-c", "__fleet_session api $HOME", expected=1)
 
 
